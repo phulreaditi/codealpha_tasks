@@ -12,6 +12,7 @@ export default function Navbar() {
         <Link to="/cart">Cart ({count})</Link>
         {user ? (
           <>
+            {user.role === 'admin' && <Link to="/admin">Admin</Link>}
             <Link to="/orders">Orders</Link>
             <button className="link" onClick={logout}>Log out ({user.name.split(' ')[0]})</button>
           </>

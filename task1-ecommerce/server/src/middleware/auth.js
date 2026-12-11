@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-// Reusable in Tasks 2 and 3: attaches req.user or returns 401.
+// Attaches req.user or returns 401.
 export async function protect(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
@@ -15,4 +15,10 @@ export async function protect(req, res, next) {
   } catch {
     res.status(401).json({ message: 'Session expired. Please log in again.' });
   }
+}
+
+// Use after protect: only admins may continue.
+export function adminOnly(req, res, next) {
+  if (req.user?.role !== 'admin') return res.status(403).json({ message: 'Admins only.' });
+  next();
 }

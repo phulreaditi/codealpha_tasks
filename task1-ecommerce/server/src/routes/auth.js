@@ -6,7 +6,7 @@ import { protect } from '../middleware/auth.js';
 
 const router = Router();
 const sign = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email });
+const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.role });
 
 router.post(
   '/register',
@@ -18,6 +18,7 @@ router.post(
     if (!errors.isEmpty()) return res.status(400).json({ message: errors.array()[0].msg });
     const { name, email, password } = req.body;
     if (await User.findOne({ email })) return res.status(409).json({ message: 'That email is already registered.' });
+    // role is never taken from the request: everyone starts as a normal user
     const user = await User.create({ name, email, password });
     res.status(201).json({ token: sign(user._id), user: publicUser(user) });
   }
